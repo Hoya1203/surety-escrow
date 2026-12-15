@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surety — milestone escrow on Stellar</title>
+<meta name="description" content="Milestone escrow for cross-border contract work. Funds locked on Stellar, released against evidence, arbitrated when the parties disagree.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="wordmark" href="#top">Surety<span class="wordmark-dot">.</span></a>
+  <nav class="top-nav">
+    <a href="#escrows">Escrows</a>
+    <a href="#rules">Rules</a>
+    <a href="#verify">Verification</a>
+    <a href="#run">Run it</a>
+  </nav>
+  <div class="net">
+    <span class="net-dot" aria-hidden="true"></span>
+    <span class="net-label">Stellar testnet</span>
+    <a class="net-contract" id="contract-short" href="#" target="_blank" rel="noopener">contract</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">Soroban contract · Stellar testnet · built for Full Orbit</p>
+    <h1>Paid for the work that landed, not the promise that it will.</h1>
+    <p class="lede">
+      A client locks the whole contract value in escrow once. Money leaves one milestone at a time —
+      on approval, on a missed review window, or by an arbiter's split. Settles in any Stellar asset,
+      so on mainnet it is USDC, and it clears in seconds for a fraction of a cent.
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="demo-run">Open a demo escrow</button>
+      <a class="btn" id="repo-link" href="https://github.com/Hoya1203/surety-escrow" target="_blank" rel="noopener">Read the contract</a>
+    </div>
+    <p class="hero-note" id="demo-note">Demo mode generates three throwaway testnet keys, funds them from the faucet, and runs create → fund → submit → approve. No key of yours is used.</p>
+    <pre class="demo-log" id="demo-log" hidden></pre>
+  </section>
+
+  <section class="stats" aria-label="Live state">
+    <div class="stat">
+      <span class="stat-label">Escrows opened</span>
+      <span class="stat-value" id="stat-count">—</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Value locked now</span>
+      <span class="stat-value" id="stat-locked">—</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Released to contractors</span>
+      <span class="stat-value" id="stat-released">—</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Disputes arbitrated</span>
+      <span class="stat-value" id="stat-disputes">—</span>
+    </div>
+  </section>
+
+  <section id="escrows" class="block">
+    <div class="block-head">
+      <h2>Live escrows</h2>
+      <p class="block-note">Read straight from the contract over Soroban RPC. Every row is on chain; the hashes are the ones in the verification log below.</p>
+    </div>
+    <div id="escrow-list" class="escrow-list">
+      <p class="loading">Reading the contract…</p>
+    </div>
+  </section>
+
+  <section id="rules" class="block">
+    <div class="block-head">
+      <h2>Five rules, no middleman</h2>
+      <p class="block-note">Each rule is one entry point. Error numbers are the contract's own, so you can check any claim against a failed simulation.</p>
+    </div>
+    <ol class="rules">
+      <li>
+        <span class="rule-n">01</span>
+        <div><h3>Fund once</h3><p>The client moves the whole contract value into the contract. Nothing can be released beyond it, so the escrow's balance is always the sum of what it still owes.</p><code>fund(escrow_id) · 4 = already funded</code></div>
+      </li>
+      <li>
+        <span class="rule-n">02</span>
+        <div><h3>Evidence, not paperwork</h3><p>The contractor submits a 32-byte fingerprint of the delivery. The file, the invoice, the repository stay private; the hash is what both sides can prove later.</p><code>submit(escrow_id, index, evidence) · 7 = empty evidence</code></div>
+      </li>
+      <li>
+        <span class="rule-n">03</span>
+        <div><h3>Approve, or lose the objection</h3><p>The client's approval pays the milestone at once. If the client stays silent past the review window, the contractor claims it — silence is acceptance.</p><code>approve(...) · claim(...) · 8 = review window not over</code></div>
+      </li>
+      <li>
+        <span class="rule-n">04</span>
+        <div><h3>A dispute goes to the arbiter</h3><p>Either party can escalate a submitted milestone. The arbiter names the split in basis points; the remainder returns to the client in the same transaction.</p><code>dispute(...) · resolve(..., to_contractor_bps) · 6 = split over 100%</code></div>
+      </li>
+      <li>
+        <span class="rule-n">05</span>
+        <div><h3>Miss the deadline, lose the milestone</h3><p>If nothing is ever submitted, the client takes that milestone back once its deadline passes. Undelivered work pays nobody.</p><code>reclaim(escrow_id, index) · 10 = deadline not reached</code></div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="verify" class="block">
+    <div class="block-head">
+      <h2>Verification log</h2>
+      <p class="block-note">Sixteen transactions on testnet, every one successful. Open any of them on stellar.expert.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="verify-table">
+        <thead><tr><th>Step</th><th>Ledger</th><th>Closed</th><th>Transaction</th></tr></thead>
+        <tbody id="verify-body"><tr><td colspan="4" class="loading">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="run" class="block">
+    <div class="block-head">
+      <h2>Run it yourself</h2>
+      <p class="block-note">The contract needs stellar-cli 30+ and Rust with the wasm32v1-none target. Tests need no network.</p>
+    </div>
+    <div class="run-grid">
+      <div class="run-card">
+        <h3>Clone and test</h3>
+        <pre><code>git clone https://github.com/Hoya1203/surety-escrow
+cd surety-escrow
+cargo test                 <span class="c"># 16 contract tests</span>
+stellar contract build --manifest-path contracts/surety-escrow/Cargo.toml</code></pre>
+      </div>
+      <div class="run-card">
+        <h3>Whole loop on testnet</h3>
+        <pre><code>./scripts/demo.sh
+<span class="c"># deploy → create → fund → submit → approve
+# → dispute → arbiter split, printing every hash</span></code></pre>
+      </div>
+      <div class="run-card">
+        <h3>One call by hand</h3>
+        <pre><code>stellar contract invoke \
+  --id CAN6XELOMBNNMJCT54ATCKKNAA2SUYYTNASKQHCHVI7YAKULMTHETJ43 \
+  --source demo-client --network testnet -- \
+  get_escrow --escrow_id 0</code></pre>
+      </div>
+      <div class="run-card">
+        <h3>What the amount means</h3>
+        <pre><code>amount is i128 in token base units
+1 XLM  = 10000000
+1 USDC = 10000000
+times are Unix seconds from the ledger clock</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <p class="foot-name">Surety</p>
+      <p class="foot-note">Milestone escrow for cross-border contract work. Apache-2.0. Contract
+        <a id="contract-full" href="#" target="_blank" rel="noopener">—</a>.
+        Demo amounts settle in the native asset on testnet; pass a USDC asset contract id instead and the same contract settles in dollars.</p>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/Hoya1203/surety-escrow" target="_blank" rel="noopener">Repository</a>
+      <a id="verify-json" href="data.json" target="_blank" rel="noopener">Deployment record</a>
+      <a href="https://dorahacks.io/hackathon/stellar-hacks-full-orbit" target="_blank" rel="noopener">Stellar Hacks: Full Orbit</a>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

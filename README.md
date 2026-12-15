@@ -34,6 +34,7 @@ funded from a faucet.
 | Contract (testnet) | [`CAN6XELOMBNNMJCT54ATCKKNAA2SUYYTNASKQHCHVI7YAKULMTHETJ43`](https://stellar.expert/explorer/testnet/contract/CAN6XELOMBNNMJCT54ATCKKNAA2SUYYTNASKQHCHVI7YAKULMTHETJ43) |
 | Console (read + interactive demo) | https://surety-escrow.pages.dev |
 | Verified transactions | [`deployments/testnet.json`](deployments/testnet.json) — 16 transactions, every one `SUCCESS` |
+| Demo video (1:33) | [`submission/demo.mp4`](submission/demo.mp4) |
 | Contract wasm | 15 KB, sha256 `61e2ba2f92de23f581b2843b057e6ace31cbe36dd1672e78e2cf75b88ac90d00` |
 
 The 16 transactions in `deployments/testnet.json` cover: wasm upload, deploy,
@@ -198,7 +199,8 @@ contracts/surety-escrow/src/lib.rs   the contract
 contracts/surety-escrow/src/test.rs  16 tests (happy paths, silence, dispute, auth)
 scripts/demo.sh                      end-to-end run on testnet
 deployments/testnet.json             contract id + every verifying transaction
-docs/                                the console (static HTML/CSS/JS, served by GitHub Pages)
+docs/                                the console (static HTML/CSS/JS)
+submission/demo.mp4                  1:33 walkthrough with narration
 ```
 
 Built for Stellar Hacks: Full Orbit (14–29 December 2026). Apache-2.0.

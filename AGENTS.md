@@ -12,7 +12,7 @@ missed review window, or by an arbiter's split after a dispute.
 - Live on **Stellar testnet** at
   `CAN6XELOMBNNMJCT54ATCKKNAA2SUYYTNASKQHCHVI7YAKULMTHETJ43`
   (see `deployments/testnet.json` for the 16 transactions that prove it runs).
-- Front end: `web/` — one static page, no build step, talks to Soroban RPC.
+- Front end: `docs/` — one static page, no build step, talks to Soroban RPC.
 
 ## Commands
 
@@ -22,7 +22,7 @@ stellar contract build --manifest-path contracts/surety-escrow/Cargo.toml
 stellar contract deploy --wasm target/wasm32v1-none/release/surety_escrow.wasm \
   --source <identity> --network testnet
 ./scripts/demo.sh                                             # full loop on testnet
-cd web && python3 -m http.server 8080                          # console locally
+cd docs && python3 -m http.server 8080                          # console locally
 ```
 
 `stellar keys generate <name> --network testnet --fund` creates a funded testnet
@@ -53,7 +53,7 @@ testnet -- <fn> --arg value` calls it.
   validation, unknown id, unauthorised approval.
 - `deployments/testnet.json` — contract id, token, accounts (public keys only),
   and each verifying transaction with ledger and close time.
-- `web/app.js` — RPC reads plus the disposable-key demo loop; contract id and
+- `docs/app.js` — RPC reads plus the disposable-key demo loop; contract id and
   network live at the top of the file.
 
 ## Conventions

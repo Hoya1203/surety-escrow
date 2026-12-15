@@ -183,8 +183,18 @@ function renderEscrow(e) {
 async function loadVerification() {
   const body = $("verify-body");
   try {
-    const res = await fetch("data.json", { cache: "no-store" });
-    const data = await res.json();
+    const sources = [
+      "data.json",
+      "https://raw.githubusercontent.com/Hoya1203/surety-escrow/main/deployments/testnet.json",
+    ];
+    let data = null;
+    for (const url of sources) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) { data = await res.json(); break; }
+      } catch (e) { /* try the next source */ }
+    }
+    if (!data) throw new Error("no source reachable");
     body.innerHTML = data.steps
       .map(
         (s) => `<tr>

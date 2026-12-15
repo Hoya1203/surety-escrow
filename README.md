@@ -116,7 +116,7 @@ stellar contract build --manifest-path contracts/surety-escrow/Cargo.toml
 ./scripts/demo.sh
 
 # 4. the console, locally
-cd web && python3 -m http.server 8080   # then open http://localhost:8080
+cd docs && python3 -m http.server 8080   # then open http://localhost:8080
 ```
 
 To point the demo at a deployment you already trust, pass its id:
@@ -129,7 +129,7 @@ stellar contract invoke --id $CONTRACT_ID --source demo-client --network testnet
   fund --escrow_id 0
 ```
 
-The console in `web/` is one static page with no build step: it reads the
+The console in `docs/` is one static page with no build step: it reads the
 contract through Soroban RPC, and its "open a demo escrow" button generates three
 throwaway testnet keys, funds them from friendbot, and runs
 create → fund → submit → approve in the browser, showing each hash as it lands.
@@ -198,7 +198,7 @@ contracts/surety-escrow/src/lib.rs   the contract
 contracts/surety-escrow/src/test.rs  16 tests (happy paths, silence, dispute, auth)
 scripts/demo.sh                      end-to-end run on testnet
 deployments/testnet.json             contract id + every verifying transaction
-web/                                 the console (static HTML/CSS/JS)
+docs/                                the console (static HTML/CSS/JS, served by GitHub Pages)
 ```
 
 Built for Stellar Hacks: Full Orbit (14–29 December 2026). Apache-2.0.

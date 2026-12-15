@@ -32,7 +32,7 @@ funded from a faucet.
 | | |
 |---|---|
 | Contract (testnet) | [`CAN6XELOMBNNMJCT54ATCKKNAA2SUYYTNASKQHCHVI7YAKULMTHETJ43`](https://stellar.expert/explorer/testnet/contract/CAN6XELOMBNNMJCT54ATCKKNAA2SUYYTNASKQHCHVI7YAKULMTHETJ43) |
-| Console (read + interactive demo) | https://hoya1203.github.io/surety-escrow/ |
+| Console (read + interactive demo) | https://surety-escrow.pages.dev |
 | Verified transactions | [`deployments/testnet.json`](deployments/testnet.json) — 16 transactions, every one `SUCCESS` |
 | Contract wasm | 15 KB, sha256 `61e2ba2f92de23f581b2843b057e6ace31cbe36dd1672e78e2cf75b88ac90d00` |
 

@@ -9,6 +9,8 @@ const CONFIG = {
   friendbot: "https://friendbot.stellar.org",
   token: "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
   tokenLabel: "XLM",
+  // Any funded account works as the simulation source; nothing is signed.
+  sourceAccount: "GC6R66HVUZBMWQU2GFJEKDV7KKEYQM3FARDTVVWX4UQCEN7RJK3UR6YO",
   decimals: 7,
   maxEscrows: 12,
 };
@@ -38,8 +40,17 @@ const amount = (stroops) => {
 const utcDate = (secs) => {
   if (!secs) return "—";
   const d = new Date(Number(secs) * 1000);
-  return d.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(",", "");
 };
+
+const reviewLabel = (secs) => {
+  const s = Number(secs);
+  if (s < 3600) return `${Math.round(s / 60)}m`;
+  if (s % 3600 === 0) return `${s / 3600}h`;
+  return `${(s / 3600).toFixed(1)}h`;
+};
+
+const hexOf = (bytes) => (bytes && bytes.length ? Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("") : "");
 
 const humanStep = (step) =>
   step
@@ -64,7 +75,7 @@ function setLinks() {
 function readClient() {
   const server = new sdk.rpc.Server(CONFIG.rpc);
   const contract = new sdk.Contract(CONFIG.contract);
-  const source = new sdk.Account(CONFIG.contract, "0");
+  const source = new sdk.Account(CONFIG.sourceAccount, "0");
   async function call(fn, ...args) {
     const tx = new sdk.TransactionBuilder(source, {
       fee: sdk.BASE_FEE,
@@ -143,13 +154,14 @@ function renderEscrow(e) {
   const rows = e.milestones
     .map((m, i) => {
       const st = STATUS[Number(m.status)] || { key: "funded", label: String(m.status) };
-      const evidence = m.evidence && m.evidence.length ? Array.from(m.evidence, (b) => b.toString(16).padStart(2, "0")).join("") : null;
+      const raw = hexOf(m.evidence);
+      const evidence = raw && !/^0+$/.test(raw) ? raw : null;
       const paid = BigInt(m.paid_to_contractor) + BigInt(m.paid_to_client);
       return `<tr>
         <td class="num">${i}</td>
         <td class="num">${amount(m.amount)} ${CONFIG.tokenLabel}</td>
         <td class="dim">${esc(utcDate(m.deadline))}</td>
-        <td class="dim">${Number(m.review_window) / 3600}h</td>
+        <td class="dim">${reviewLabel(m.review_window)}</td>
         <td><span class="pill ${st.key}">${esc(st.label)}</span></td>
         <td class="hash">${evidence ? `${esc(evidence.slice(0, 12))}…` : "—"}</td>
         <td class="num dim">${paid > 0n ? amount(paid) : "—"}</td>
